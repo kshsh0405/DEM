@@ -1,0 +1,45 @@
+_target_: dem.models.sir_ewfm_module.SIREWFMLitModule
+
+optimizer:
+  _target_: torch.optim.Adam
+  _partial_: true
+  lr: 5e-4
+  weight_decay: 0.0
+
+scheduler: null
+
+defaults:
+  - net:
+      - mlp
+
+# prior std in normalized space (20/50 for GMM-40)
+sigma_prior: 0.4
+
+# SIR-EWFM buffer and training (no weight_clip_percentile!)
+buffer_size: 5000
+batch_size: 5000
+refresh_every: 1
+temperature: 1.0
+
+# evaluation
+eval_batch_size: 1000
+
+# EMA and compilation
+use_ema: true
+compile: false
+
+# ODE integration steps
+n_steps_buffer: 100
+n_steps_eval: 200
+
+# NLL evaluation via CNF
+nll_batch_size: 256
+nll_integration_method: dopri5
+tol: 1e-5
+use_exact_likelihood: true
+num_integration_steps: 1000
+
+# final test
+num_samples_to_save: 100000
+
+seed: ${seed}

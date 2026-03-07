@@ -1,0 +1,60 @@
+# @package _global_
+
+# SIR-EWFM (iSIR-EWFM) for DW-4 (4-particle double-well)
+# Uses EGNN architecture with MeanFreePrior for translation invariance.
+# Importance weights consumed via resampling, not in gradient.
+#
+# Run: python dem/train.py experiment=dw4_sir_iewfm
+
+defaults:
+  - override /energy: dw4
+  - override /model: sir_ewfm
+  - override /model/net: egnn
+
+tags: ["DW4", "iSIR-EWFM"]
+
+seed: 12345
+
+data:
+  n_train_batches_per_epoch: 10
+
+trainer:
+  max_epochs: 2500
+  check_val_every_n_epoch: 250
+  gradient_clip_val: 1.0
+
+logger:
+  wandb:
+    tags: ${tags}
+    group: "dw4"
+
+model:
+  net:
+    n_particles: 4
+    n_dimension: 2
+    hidden_nf: 128
+    n_layers: 3
+
+  optimizer:
+    lr: 1e-3
+
+  sigma_prior: 1.0
+
+  buffer_size: 5000
+  batch_size: 5000
+  refresh_every: 1
+  temperature: 1.0
+
+  eval_batch_size: 1000
+  use_ema: true
+  compile: false
+  scheduler: null
+
+  n_particles: 4
+  n_spatial_dim: 2
+
+  partial_prior:
+    _target_: dem.energies.base_prior.MeanFreePrior
+    _partial_: true
+    n_particles: 4
+    spatial_dim: 2

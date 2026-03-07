@@ -1,0 +1,50 @@
+# @package _global_
+
+# Energy-Weighted Flow Matching (iEWFM) for GMM-40
+# Reproduces Table 1 from Dern et al. (2025)
+#
+# Run: python dem/train.py experiment=gmm_iewfm
+
+defaults:
+  - override /energy: gmm
+  - override /model: ewfm
+
+tags: ["GMM", "iEWFM"]
+
+seed: 12345
+
+data:
+  n_train_batches_per_epoch: 10  # steps_per_epoch from EWFM paper (Table 4)
+
+trainer:
+  max_epochs: 5000
+  check_val_every_n_epoch: 500
+  gradient_clip_val: 1.0
+
+logger:
+  wandb:
+    tags: ${tags}
+    group: "gmm"
+
+model:
+  optimizer:
+    lr: 5e-4
+
+  # sigma_prior = 20 in raw space / 50 normalization = 0.4 in normalized space
+  sigma_prior: 0.4
+
+  buffer_size: 5000
+  batch_size: 5000
+  refresh_every: 1
+  weight_clip_percentile: 99.9
+  temperature: 1.0
+
+  eval_batch_size: 1000
+  use_ema: true
+  compile: false
+  scheduler: null
+
+  partial_prior:
+    _target_: dem.energies.base_prior.Prior
+    _partial_: true
+    dim: 2
